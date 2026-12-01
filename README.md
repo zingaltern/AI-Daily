@@ -116,7 +116,7 @@ GitHub 自带的 `schedule` 会漂移数小时，因此**用外部定时器准�
 - `GET /api/v1/dailies/{date}` — 指定日期日报
 - `GET /api/v1/items` — 实时条目，参数：`window=24h|7d`、`mode=selected|all`、`category=ai-models|ai-products|industry|paper|tip`、`q=`、`by=timeline|published`、`limit`、`cursor`
 
-基址：`https://aihot.virxact.com`
+基址：`https://aihot.news`（旧域名 `aihot.virxact.com` 已 301 迁移）。新接口要求请求头带 `Accept-Encoding: gzip`，脚本已内置；不足时服务端返回 406 `compression_required`。
 
 ## 安全提醒
 

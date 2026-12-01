@@ -5,10 +5,11 @@
   - daily   : 当天精编日报 (dailies/latest), 上午发
   - updates : 当天"日报之后新增"的高价值实时条目 (items), 下午发
 
-数据源: https://aihot.virxact.com/api/v1 (匿名只读)
+数据源: https://aihot.news/api/v1 (匿名只读, 响应为 gzip 压缩)
 未配置完整 SMTP 环境变量时, 只打印将发送的内容, 不发生信。
 """
 
+import gzip
 import html
 import json
 import os
@@ -23,7 +24,9 @@ from email.mime.text import MIMEText
 from email.utils import formataddr, formatdate
 from urllib.request import Request, urlopen
 
-API_BASE = "https://aihot.virxact.com"
+# 数据源域名已迁移: aihot.virxact.com -> aihot.news (旧域名 301 到新域名)。
+# 新域名要求请求带 Accept-Encoding: gzip, 否则返回 406 compression_required。
+API_BASE = os.environ.get("AIHOT_API_BASE", "https://aihot.news").rstrip("/")
 DAILY_URL = f"{API_BASE}/api/v1/dailies/latest"
 ITEMS_URL = f"{API_BASE}/api/v1/items"
 
@@ -68,13 +71,20 @@ def fmt_date_cn(date_str):
 
 
 def fetch_json(url, attempts=3):
-    """GET 并解析 JSON; 对瞬时错误(如 AIHOT 偶发 5xx/545)做轻量重试。"""
+    """GET 并解析 JSON; 新域名只返回 gzip 压缩内容, 需声明并解压。"""
     last = None
     for i in range(1, attempts + 1):
         try:
-            req = Request(url, headers={"User-Agent": "AIHOT-Daily-Sub/1.0"})
+            req = Request(url, headers={
+                "User-Agent": "AIHOT-Daily-Sub/1.0",
+                "Accept": "application/json",
+                "Accept-Encoding": "gzip",  # 只声明 gzip: 避免服务端改回 br 而标准库无法解压
+            })
             with urlopen(req, timeout=30) as resp:
-                return json.loads(resp.read().decode("utf-8"))
+                raw = resp.read()
+                if resp.headers.get("Content-Encoding", "").lower() == "gzip":
+                    raw = gzip.decompress(raw)
+                return json.loads(raw.decode("utf-8"))
         except Exception as exc:  # noqa: BLE001
             last = exc
             if i < attempts:
