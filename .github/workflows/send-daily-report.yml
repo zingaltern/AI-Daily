@@ -39,6 +39,9 @@ jobs:
         env:
           REPORT_KIND: ${{ inputs.kind || 'daily' }}
           FORCE_SEND: ${{ inputs.force }}
+          UPDATES_SINCE_HOUR: ${{ secrets.UPDATES_SINCE_HOUR || '8' }}
+          UPDATES_MIN_SCORE: ${{ secrets.UPDATES_MIN_SCORE || '80' }}
+          UPDATES_LIMIT: ${{ secrets.UPDATES_LIMIT || '15' }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           SMTP_USER: ${{ secrets.SMTP_USER }}

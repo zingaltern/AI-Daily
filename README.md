@@ -60,6 +60,14 @@
 | `SMTP_PASSWORD` | SMTP 授权码 |
 | `MAIL_TO` | 收件邮箱（可和发件邮箱相同） |
 
+下午速递的可选调参（同样放在 Actions Secrets，留空则用默认值）：
+
+| Secret 名称 | 默认值 | 说明 |
+|---|---|---|
+| `UPDATES_SINCE_HOUR` | `8` | 只取当天几点（北京时间）之后发布的条目 |
+| `UPDATES_MIN_SCORE` | `80` | 最低评分门槛，当前 API 精选条目多在 60–77 分，设 70 可收到速递 |
+| `UPDATES_LIMIT` | `15` | 最多条数 |
+
 ## 三、配置外部定时器（准点触发）
 
 GitHub 自带的 `schedule` 会漂移数小时，因此**用外部定时器准点调用** `workflow_dispatch`。
